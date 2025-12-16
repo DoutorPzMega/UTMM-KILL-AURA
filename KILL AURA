@@ -1,0 +1,168 @@
+local enabled = false
+local textButton
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local rootPart = character:WaitForChild("HumanoidRootPart")
+ 
+local function executeScript()
+    getgenv().G = true
+    getgenv().Creator = 'https://discord.gg/B3HqPPzFYr - HalloweenGaster'
+ 
+    sethiddenproperty(game.Players.LocalPlayer, "SimulationRadius", 112412400000)
+    sethiddenproperty(game.Players.LocalPlayer, "MaxSimulationRadius", 112412400000)
+ 
+    for _, d in pairs(game.Workspace:GetDescendants()) do
+        if d.ClassName == 'Humanoid' and not game.Players:GetPlayerFromCharacter(d.Parent) then
+            d.Health = 0
+        end
+    end
+end
+ 
+local function checkForNearbyNPCs()
+    for _, npc in pairs(game.Workspace:GetDescendants()) do
+        if npc:IsA("Model") and npc:FindFirstChild("Humanoid") and npc ~= character then
+            local npcRootPart = npc:FindFirstChild("HumanoidRootPart")
+            if npcRootPart then
+                local distance = (npcRootPart.Position - rootPart.Position).Magnitude
+                if distance <= 1000 then
+                    executeScript()
+                    break
+                end
+            end
+        end
+    end
+end
+
+local function createToggleButton()
+
+local Converted = {["_AuraButton"] = Instance.new("TextButton");["_UICorner"] = Instance.new("UICorner");["_BorderStroke"] = Instance.new("UIStroke");["_UIGradient"] = Instance.new("UIGradient");["_UIGradient1"] = Instance.new("UIGradient");["_TextStroke"] = Instance.new("UIStroke");["_UIGradient2"] = Instance.new("UIGradient");}
+
+-- ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KillAura"
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Button
+Converted["_AuraButton"].Font = Enum.Font.Arcade
+Converted["_AuraButton"].RichText = true
+Converted["_AuraButton"].Text = "Kill Aura: OFF"
+Converted["_AuraButton"].TextColor3 = Color3.fromRGB(255, 1, 1)
+Converted["_AuraButton"].TextScaled = true
+Converted["_AuraButton"].TextWrapped = true
+Converted["_AuraButton"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+Converted["_AuraButton"].BorderSizePixel = 0
+Converted["_AuraButton"].Position = UDim2.new(0.4, 0, 0.4, 0)
+Converted["_AuraButton"].Size = UDim2.new(0.21, 0, 0.08, 0)
+Converted["_AuraButton"].Name = "AuraButton"
+Converted["_AuraButton"].Parent = ScreenGui
+
+-- Visuals
+Converted["_UICorner"].CornerRadius = UDim.new(0, 16)
+Converted["_UICorner"].Parent = Converted["_AuraButton"]
+
+Converted["_BorderStroke"].ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+Converted["_BorderStroke"].Color = Color3.fromRGB(255, 255, 255)
+Converted["_BorderStroke"].Thickness = 2
+Converted["_BorderStroke"].Parent = Converted["_AuraButton"]
+
+Converted["_UIGradient"].Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+}
+Converted["_UIGradient"].Rotation = 90
+Converted["_UIGradient"].Parent = Converted["_BorderStroke"]
+
+Converted["_UIGradient1"].Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+}
+Converted["_UIGradient1"].Rotation = -90
+Converted["_UIGradient1"].Parent = Converted["_AuraButton"]
+
+Converted["_TextStroke"].Color = Color3.fromRGB(255, 255, 255)
+Converted["_TextStroke"].Thickness = 2
+Converted["_TextStroke"].Parent = Converted["_AuraButton"]
+
+Converted["_UIGradient2"].Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(94, 181, 0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(102, 255, 0))
+}
+Converted["_UIGradient2"].Rotation = -90
+Converted["_UIGradient2"].Parent = Converted["_TextStroke"]
+
+-- Toggle logic
+Converted["_AuraButton"].MouseButton1Click:Connect(function()
+	enabled = not enabled
+	Converted["_AuraButton"].Text = enabled and "Kill Aura: ON" or "Kill Aura: OFF"
+end)
+
+-- Drag logic
+local dragging = false
+local dragStart
+local startPos
+
+local function updateDrag(input)
+	local delta = input.Position - dragStart
+	Converted["_AuraButton"].Position = UDim2.new(
+		startPos.X.Scale,
+		startPos.X.Offset + delta.X,
+		startPos.Y.Scale,
+		startPos.Y.Offset + delta.Y
+	)
+end
+
+Converted["_AuraButton"].InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1
+	or input.UserInputType == Enum.UserInputType.Touch then
+
+		dragging = true
+		dragStart = input.Position
+		startPos = Converted["_AuraButton"].Position
+
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+Converted["_AuraButton"].InputChanged:Connect(function(input)
+	if dragging and (
+		input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch
+	) then
+		updateDrag(input)
+	end
+end)
+end
+
+local function startChecking()
+    while true do
+        if enabled then
+            checkForNearbyNPCs()
+        end
+        wait(0.5)  -- Delay for 0.5 second
+    end
+end
+ 
+local function onPlayerCharacterAdded()
+    -- Remove the old button if it exists
+    if textButton and textButton.Parent then
+        textButton.Parent:Destroy()
+    end
+ 
+    -- Create the toggle button again
+    createToggleButton()
+end
+ 
+-- Create the toggle button initially
+createToggleButton()
+ 
+-- Start the check loop with a delay
+spawn(startChecking)
+ 
+-- Recreate the toggle button when the player respawns
+game.Players.LocalPlayer.CharacterAdded:Connect(onPlayerCharacterAdded)
